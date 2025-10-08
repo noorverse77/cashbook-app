@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Book Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+        }
+
+        .cashbook-selector {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cashbook-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .cashbook-controls select, .cashbook-controls input, .cashbook-controls button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .cashbook-controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .cashbook-controls button:hover {
+            background: #2980b9;
+        }
+
+        .cashbook-controls button.delete {
+            background: #e74c3c;
+        }
+
+        .cashbook-controls button.delete:hover {
+            background: #c0392b;
+        }
+
+        .summary-cards {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        .card {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-top: 4px solid;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .card .amount {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .card-total {
+            border-top-color: #2ecc71;
+        }
+
+        .card-in {
+            border-top-color: #3498db;
+        }
+
+        .card-out {
+            border-top-color: #e74c3c;
+        }
+
+        .entry-form {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-in {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-out {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .transactions {
+            padding: 20px;
+        }
+
+        .transactions h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #555;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .type-in {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+
+        .type-out {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+
+        .auto-remark-notice {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .summary-cards {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 10px 5px;
+                font-size: 0.9rem;
+            }
+            
+            .cashbook-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cash Book Manager</h1>
+            <p>Track multiple cash books with persistent data storage</p>
+        </header>
+
+        <div class="cashbook-selector">
+            <div class="cashbook-controls">
+                <select id="cashbook-select">
+                    <option value="">Select a Cash Book</option>
+                </select>
+                <input type="text" id="new-cashbook-name" placeholder="New cash book name">
+                <button id="create-cashbook">Create New</button>
+                <button id="delete-cashbook" class="delete">Delete Selected</button>
+            </div>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card card-total">
+                <h3>Net Balance</h3>
+                <div class="amount" id="net-balance">₹0.00</div>
+            </div>
+            <div class="card card-in">
+                <h3>Total Cash In</h3>
+                <div class="amount" id="total-in">₹0.00</div>
+            </div>
+            <div class="card card-out">
+                <h3>Total Cash Out</h3>
+                <div class="amount" id="total-out">₹0.00</div>
+            </div>
+        </div>
+
+        <div class="entry-form">
+            <h2>Add New Entry</h2>
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" value="">
+            </div>
+            <div class="form-group">
+                <label for="particular">Particular / Remark</label>
+                <textarea id="particular" placeholder="Enter transaction details... (Leave empty for 'CASH')"></textarea>
+                <div class="auto-remark-notice">If no remark is provided, it will automatically be set to "CASH"</div>
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount (₹)</label>
+                <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01">
+            </div>
+            <div class="button-group">
+                <button class="btn btn-in" id="cash-in">CASH IN</button>
+                <button class="btn btn-out" id="cash-out">CASH OUT</button>
+            </div>
+        </div>
+
+        <div class="transactions">
+            <h2>Transaction History</h2>
+            <div id="transaction-list">
+                <table id="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Particular</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-body">
+                        <!-- Transactions will be added here dynamically -->
+                    </tbody>
+                </table>
+                <div id="empty-message" class="empty-message">
+                    No transactions yet. Add your first transaction above.
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Data is automatically saved in your browser's local storage</p>
+        </footer>
+    </div>
+
+    <script>
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Get DOM elements
+        const cashInBtn = document.getElementById('cash-in');
+        const cashOutBtn = document.getElementById('cash-out');
+        const dateInput = document.getElementById('date');
+        const particularInput = document.getElementById('particular');
+        const amountInput = document.getElementById('amount');
+        const transactionBody = document.getElementById('transaction-body');
+        const emptyMessage = document.getElementById('empty-message');
+        const netBalanceEl = document.getElementById('net-balance');
+        const totalInEl = document.getElementById('total-in');
+        const totalOutEl = document.getElementById('total-out');
+        const cashbookSelect = document.getElementById('cashbook-select');
+        const newCashbookNameInput = document.getElementById('new-cashbook-name');
+        const createCashbookBtn = document.getElementById('create-cashbook');
+        const deleteCashbookBtn = document.getElementById('delete-cashbook');
+
+        // Initialize cash books data
+        let cashBooks = JSON.parse(localStorage.getItem('cashBooks')) || {};
+        let currentCashBookId = null;
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '₹' + parseFloat(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // Update cash book selector dropdown
+        function updateCashbookSelector() {
+            cashbookSelect.innerHTML = '<option value="">Select a Cash Book</option>';
+            
+            for (const id in cashBooks) {
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = cashBooks[id].name;
+                cashbookSelect.appendChild(option);
+            }
+            
+            // If there's a current cash book, select it
+            if (currentCashBookId && cashBooks[currentCashBookId]) {
+                cashbookSelect.value = currentCashBookId;
+            }
+        }
+
+        // Load cash book data
+        function loadCashBook(cashBookId) {
+            if (!cashBooks[cashBookId]) return;
+            
+            currentCashBookId = cashBookId;
+            renderTransactions();
+            updateSummary();
+        }
+
+        // Create a new cash book
+        function createCashBook(name) {
+            if (!name.trim()) {
+                alert('Please enter a name for the cash book');
+                return;
+            }
+            
+            const id = 'cb_' + Date.now();
+            cashBooks[id] = {
+                name: name.trim(),
+                transactions: []
+            };
+            
+            localStorage.setItem('cashBooks', JSON.stringify(cashBooks));
+            updateCashbookSelector();
+            cashbookSelect.value = id;
+            loadCashBook(id);
+            
+            newCashbookNameInput.value = '';
+        }
+
+        // Delete current cash book
+        function deleteCurrentCashBook() {
+            if (!currentCashBookId) {
+                alert('Please select a cash book to delete');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete "${cashBooks[currentCashBookId].name}"? This action cannot be undone.`)) {
+                return;
+            }
+            
+            delete cashBooks[currentCashBookId];
+            localStorage.setItem('cashBooks', JSON.stringify(cashBooks));
+            
+            // Reset to first available cash book or empty state
+            const cashBookIds = Object.keys(cashBooks);
+            if (cashBookIds.length > 0) {
+                currentCashBookId = cashBookIds[0];
+                loadCashBook(currentCashBookId);
+            } else {
+                currentCashBookId = null;
+                resetUI();
+            }
+            
+            updateCashbookSelector();
+        }
+
+        // Reset UI when no cash book is selected
+        function resetUI() {
+            transactionBody.innerHTML = '';
+            emptyMessage.style.display = 'block';
+            document.getElementById('transaction-table').style.display = 'none';
+            netBalanceEl.textContent = formatCurrency(0);
+            totalInEl.textContent = formatCurrency(0);
+            totalOutEl.textContent = formatCurrency(0);
+        }
+
+        // Update summary cards
+        function updateSummary() {
+            if (!currentCashBookId) return;
+            
+            const transactions = cashBooks[currentCashBookId].transactions;
+            let totalIn = 0;
+            let totalOut = 0;
+
+            transactions.forEach(transaction => {
+                if (transaction.type === 'in') {
+                    totalIn += parseFloat(transaction.amount);
+                } else {
+                    totalOut += parseFloat(transaction.amount);
+                }
+            });
+
+            const netBalance = totalIn - totalOut;
+
+            totalInEl.textContent = formatCurrency(totalIn);
+            totalOutEl.textContent = formatCurrency(totalOut);
+            netBalanceEl.textContent = formatCurrency(netBalance);
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            if (!currentCashBookId) return;
+            
+            const transactions = cashBooks[currentCashBookId].transactions;
+            
+            if (transactions.length === 0) {
+                emptyMessage.style.display = 'block';
+                document.getElementById('transaction-table').style.display = 'none';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+            document.getElementById('transaction-table').style.display = 'table';
+            
+            transactionBody.innerHTML = '';
+            
+            // Sort transactions by date (newest first)
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const dateObj = new Date(transaction.date);
+                const formattedDate = dateObj.toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${transaction.particular}</td>
+                    <td class="${transaction.type === 'in' ? 'type-in' : 'type-out'}">
+                        ${transaction.type === 'in' ? 'CASH IN' : 'CASH OUT'}
+                    </td>
+                    <td>${formatCurrency(transaction.amount)}</td>
+                `;
+                
+                transactionBody.appendChild(row);
+            });
+        }
+
+        // Add transaction
+        function addTransaction(type) {
+            if (!currentCashBookId) {
+                alert('Please select or create a cash book first');
+                return;
+            }
+            
+            const date = dateInput.value;
+            let particular = particularInput.value.trim();
+            const amount = amountInput.value.trim();
+
+            if (!date || !amount) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (parseFloat(amount) <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            // If no particular is provided, set it to "CASH"
+            if (!particular) {
+                particular = "CASH";
+            }
+
+            const transaction = {
+                id: Date.now(),
+                date,
+                particular,
+                amount: parseFloat(amount).toFixed(2),
+                type
+            };
+
+            cashBooks[currentCashBookId].transactions.push(transaction);
+            localStorage.setItem('cashBooks', JSON.stringify(cashBooks));
+            
+            // Reset form
+            particularInput.value = '';
+            amountInput.value = '';
+            dateInput.valueAsDate = new Date();
+            
+            // Update UI
+            renderTransactions();
+            updateSummary();
+        }
+
+        // Event listeners
+        cashInBtn.addEventListener('click', () => addTransaction('in'));
+        cashOutBtn.addEventListener('click', () => addTransaction('out'));
+        
+        cashbookSelect.addEventListener('change', function() {
+            if (this.value) {
+                loadCashBook(this.value);
+            } else {
+                resetUI();
+            }
+        });
+        
+        createCashbookBtn.addEventListener('click', function() {
+            createCashBook(newCashbookNameInput.value);
+        });
+        
+        deleteCashbookBtn.addEventListener('click', deleteCurrentCashBook);
+
+        // Allow Enter key to submit form
+        amountInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTransaction('in');
+            }
+        });
+
+        // Initialize the app
+        updateCashbookSelector();
+        
+        // If there are cash books, load the first one
+        const cashBookIds = Object.keys(cashBooks);
+        if (cashBookIds.length > 0) {
+            currentCashBookId = cashBookIds[0];
+            loadCashBook(currentCashBookId);
+            cashbookSelect.value = currentCashBookId;
+        } else {
+            resetUI();
+        }
+    </script>
+</body>
+</html>
